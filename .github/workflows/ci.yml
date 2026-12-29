@@ -47,3 +47,18 @@ jobs:
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@v4
+  live-smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify deployed drawing, export and local model
+        run: npm run test:browser -- --grep 'draw, undo, redo, erase and export a PNG|loads the local model'
+        env:
+          AIRFRAME_LIVE_URL: https://ayselsudeaydogan.github.io/airframe/
